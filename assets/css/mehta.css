@@ -1999,3 +1999,18 @@ html.lb-open { overflow: hidden; }
 @media screen and (max-width: 736px) {
 	.talk-item.has-video { grid-template-columns: 1fr; gap: 0.8em; }
 }
+
+/* Mobile menu: let long entries wrap instead of overlapping the next row.
+   The template fixes every row at 44px tall; rows now grow with their text,
+   and wrapped lines stay indented under the first line. */
+#navPanel .link {
+	display: flex;
+	align-items: center;
+	height: auto;
+	min-height: 44px;
+	line-height: 1.35;
+	padding: 0.7em 1em;
+	white-space: normal;
+}
+
+	#navPanel .link [class^="indent-"] { flex: 0 0 auto; }
