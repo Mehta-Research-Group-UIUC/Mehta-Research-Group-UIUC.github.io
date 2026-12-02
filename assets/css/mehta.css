@@ -2042,3 +2042,7 @@ html.lb-open { overflow: hidden; }
 		font-size: 0.95em !important;
 	}
 }
+
+
+.pubs .pub-cite { line-height: 1.6; font-size: 0.97em; }
+	.pubs .pub-cite a { font-family: var(--sans); font-weight: 600; }
