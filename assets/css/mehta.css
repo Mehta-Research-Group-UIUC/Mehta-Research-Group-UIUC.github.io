@@ -2046,3 +2046,22 @@ html.lb-open { overflow: hidden; }
 
 .pubs .pub-cite { line-height: 1.6; font-size: 0.97em; }
 	.pubs .pub-cite a { font-family: var(--sans); font-weight: 600; }
+
+	/* Home banner: small group name above the tagline */
+.fpf-hero .hero-kicker {
+	display: block;
+	margin-bottom: 0.6em;
+	font-family: var(--sans);
+	font-style: normal;
+	font-weight: 700;
+	font-size: 0.38em;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--orange);
+}
+
+.fpf-hero .hero-tagline { display: block; }
+
+@media screen and (max-width: 736px) {
+	.fpf-hero .hero-kicker { font-size: 0.6em; letter-spacing: 0.1em; }
+}
