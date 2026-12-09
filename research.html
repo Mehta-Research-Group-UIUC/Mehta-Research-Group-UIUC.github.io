@@ -118,15 +118,28 @@
 								<div class="rpanel-grid">
 									<div class="rpanel-text">
 										<p>
-											Language models predict the next token from the ones before it. 
-											We treat this as an estimation problem: the tokens are observations of a latent process, and prediction requires inferring that process from the past. 
-											Our work rests on the <strong>connection between estimation and control</strong>.
+											A decoder-only transformer predicts the next token by passing the context through a stack of identical
+											layers, each mapping a \(d \times T\) array to another of the same shape. That layer is the transformer&rsquo;s
+											defining feature, but why should the optimal predictor take this form? We answer from first principles. The
+											tokens are modeled as observations of a hidden process, so prediction becomes inference in a partially
+											observed system, and the predictor is designed by optimal control.
 										</p>
 										<p>
-											The duality goes back to the origins of filtering. Wiener's predictor formed the next observation as a weighted combination of past ones, with the weights acting as controls. Kalman's filter was later shown to mirror the linear-quadratic regulator: estimating a hidden state is equivalent to optimally controlling a dual process that runs backward in time. We extend this duality to nonlinear systems and to latent dynamics with long memory, where each state depends on many past states rather than only the most recent one. In this setting, deciding how much weight each past observation receives is a control problem, and the filter becomes an optimal policy.
+											The answer has the same shape in every model we have solved. The optimal predictor is a weighted sum of past
+											observations; in the nonlinear case the weights depend causally on the data, the analogue of attention. The
+											weights solve an optimal control problem, the dual of estimation and the same duality behind our work on
+											<a href="#filtering">filter stability</a>, and computing them means iterating a \(d \times T\) sequence-to-sequence
+											map: a layer, derived from optimality conditions rather than assumed. We call the resulting algorithm the
+											<strong>dual filter</strong>.
 										</p>
 										<p>
-											We are now carrying these ideas into the reinforcement learning framework. An agent acting on a partially observed system faces both sides of the duality at once: it must estimate a hidden state from its observations and choose actions that minimize a cost. Building on the estimation–control view of transformer-like architectures, we design and analyze agents that act on the beliefs they compute.
+											For linear Gaussian models the theory covers general non-Markovian hidden processes, and yields an
+											algorithm provably more efficient than the Kalman filter. For discrete models, the class closest to
+											language, the exact theory so far covers hidden Markov models, at the cost of a transformer layer and
+											independent of vocabulary size. Side-by-side experiments at nanoGPT scale suggest where the next step lies:
+											when the embedding dimension is small, the dual filter degrades while a trained transformer stays near
+											optimal, a sign that the transformer exploits non-Markovian structure. Extending the nonlinear theory beyond
+											the Markov case is the direction we are now pursuing.
 										</p>
 										<h4>People</h4>
 										<ul class="people-chips"><li><a href="team.html">Heng-Sheng Chang</a></li><li><a href="team.html">Aditya Kudre</a></li><li><a href="team.html">Malik Nauman Rauf</a></li><li><a href="team.html">Prashant G. Mehta</a></li></ul>
@@ -169,7 +182,7 @@
 										<span class="pub-cite">Chang, H.-S. and P. G. Mehta, &ldquo;<a href="https://arxiv.org/abs/2508.20211">What can we learn from signals and systems in a transformer? Insights for probabilistic modeling and inference architecture</a>,&rdquo; arXiv:2508.20211, 2025.</span>
 									</li>
 									<li>
-										<span class="pub-cite">Chen, R. Z., H.-S. Chang and P. G. Mehta, &ldquo;<a href="https://arxiv.org/abs/2511.10571">Belief Net: A filter-based framework for learning hidden Markov models from observations</a>,&rdquo; arXiv:2511.10571, 2025.</span>
+										<span class="pub-cite">Chen, R. Z., H.-S. Chang and P. G. Mehta, &ldquo;<a href="https://arxiv.org/abs/2511.10571">Differentiable filtering for learning hidden Markov models</a>,&rdquo; <em>Proceedings of Machine Learning Research</em>, 331:1035&ndash;1054, June 2026.</span>
 									</li>
 								</ol>
 							</section>
@@ -182,9 +195,12 @@
 								<div class="rpanel-grid">
 									<div class="rpanel-text">
 										<p>
-											Nonlinear filtering computes the conditional probability of a hidden state given noisy observations. The project has two
-											strands that feed each other: a <strong>theory</strong> of duality between filtering and control, and <strong>algorithms</strong>
-											built from interacting particles.
+											Nonlinear filtering computes the conditional probability of a hidden state given noisy observations.
+											Two questions drive our work: does the filter forget a wrong initial guess, and how can it be computed
+											when the model is neither linear nor Gaussian? Both have the same answer at their core: filtering is a
+											problem of optimal control. The project has two strands built on that idea, a <a href="#f-theory">theory</a>
+											of duality between filtering and control, and <a href="#f-algorithms">algorithms</a> built from
+											interacting particles.
 										</p>
 										<h4>People</h4>
 										<ul class="people-chips"><li><a href="team.html">Jin Won Kim (alumnus)</a></li><li><a href="team.html">Anant Joshi</a></li><li><a href="team.html">Amirhossein Taghvaei (alumnus)</a></li><li><a href="team.html">Prashant G. Mehta</a></li></ul>
@@ -194,7 +210,7 @@
 									</div>
 								</div>
 
-								<div class="substrand">
+								<div class="substrand" id="f-theory">
 									<div class="substrand-head">
 										<p class="substrand-kicker">Theory</p>
 										<h4>Duality, observability and filter stability</h4>
@@ -203,14 +219,29 @@
 									<div class="rpanel-grid">
 										<div class="rpanel-text">
 											<p>
-												Kalman showed that, for linear systems, estimation and control are duals of each other. Extending that duality to
-												hidden Markov models had been an open problem for six decades. Our extension expresses stochastic observability as
-												controllability of a dual control system, and the filtering problem itself as a dual optimal control problem, an exact
-												extension of the Kalman&ndash;Bucy duality. The theory is used to study filter stability: when a filter forgets a wrong initial guess.
+												Kalman showed that, for linear Gaussian models, estimation and control are dual: the optimal filter comes
+												from a linear&ndash;quadratic control problem solved backward in time, and observability of the model is
+												controllability of its dual. Whether a duality of this kind holds beyond the linear Gaussian setting
+												remained open for six decades. We showed that it does. For a hidden Markov model the dual system is a
+												backward stochastic difference equation (BS&Delta;E), and the duality takes two forms. In variational form,
+												the mean squared error of the optimal filter equals the value of a dual optimal control problem. In
+												structural form, observability and detectability of the model are controllability and stabilizability of
+												the BS&Delta;E.
 											</p>
 											<p>
-												This work earned Jin Won Kim the Best Student Paper Award at IEEE CDC 2019 and the CSL Ph.D. Thesis Award.
-												The &ldquo;Arrow of time&rdquo; article below is an accessible introduction.
+												The payoff is a theory of filter stability. A stability proof needs a Lyapunov function and a dissipation,
+												and the dual problem supplies both: the Lyapunov function is a variance, given by the value function, and
+												the dissipation is the accumulated optimal running cost. The central result is an invariance principle:
+												under ergodicity, observability or detectability, zero dissipation forces the Lyapunov function to vanish,
+												and detectability is shown to be necessary. A LaSalle-type argument then gives filter stability in
+												&chi;&sup2; divergence, and a Poincar&eacute; constant gives rates of convergence.
+											</p>
+											<p>
+												The programme began with Jin Won Kim&rsquo;s thesis (Best Student Paper Award, IEEE CDC 2019; CSL Ph.D.
+												Thesis Award). For an accessible introduction, read
+												<a href="https://arxiv.org/abs/2405.07650">&ldquo;The arrow of time in estimation and control&rdquo;</a>;
+												for the complete theory, <a href="https://arxiv.org/abs/2610.15085">&ldquo;Duality theory for filter
+												stability in hidden Markov models&rdquo;</a>.
 											</p>
 										</div>
 										<div class="rpanel-media">
@@ -225,7 +256,7 @@
 													<text x="20" y="138" fill="#6E7C90" font-size="11">solved backward in time</text>
 												</g>
 											</svg>
-											<figcaption>Duality: filtering runs forward in time, and its dual optimal control problem runs backward. The time reversal is what makes the nonlinear case hard.</figcaption>
+											<figcaption>Filtering runs forward in time; its dual optimal control problem runs backward, from the function <i>F</i> to be estimated. In the hidden Markov model the dual system is a backward stochastic difference equation.</figcaption>
 										</figure>
 										</div>
 									</div>
@@ -275,7 +306,7 @@
 								</ol>
 								</div>
 
-								<div class="substrand">
+								<div class="substrand" id="f-algorithms">
 									<div class="substrand-head">
 										<p class="substrand-kicker alt">Algorithms</p>
 										<h4>Feedback particle filter and controlled interacting particle systems</h4>
@@ -328,7 +359,7 @@
 									<div class="talk-info">
 										<p class="talk-where">Institute for Systems Research, University of Maryland</p>
 										<p class="talk-when">May 2015</p>
-										<p class="talk-links"><a href="http://mehta.mechse.illinois.edu/downloads/projects/fpf/Maryland-2015-pgm-v3.pdf">Slides</a></p>
+										<!-- Slides were hosted on the old Google Site and are no longer available. To restore: add the PDF as assets/docs/Maryland-2015-slides.pdf and link it here. -->
 									</div>
 								</li>
 								<li class="talk-item has-video">
