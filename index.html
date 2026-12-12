@@ -80,7 +80,17 @@
 				<section id="main">
 					<div class="container">
 						<div class="row gtr-200">
-
+						<header class="page-intro">
+							<p>
+								The banner runs a feedback particle filter, the estimation algorithm our group introduced. A hidden state
+								(orange) travels round the box, and the filter sees only a noisy reading of its horizontal position.
+								Each of the 260 particles (blue) is moved by a feedback gain that steers it toward agreement with the
+								observations. The gain is computed afresh at every step from all the particles, using the
+								coupled-oscillator method from our work on
+								<a href="https://arxiv.org/abs/2502.00590">synchronization</a>. Scatter the particles, or click near
+								the box to move the hidden state, and watch the cloud lock back on.
+							</p>
+						</header>
 							<!-- Research focus -->
 							<div class="col-7 col-12-medium">
 								<section>
@@ -231,7 +241,7 @@
 			<script src="assets/js/main.js"></script>
 			<script src="assets/js/mehta.js"></script>
 			<script>document.querySelectorAll('.js-year').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
-			<script src="assets/js/fpf-hero.js"></script>
+			<script src="assets/js/fpf-hero-2.js"></script>
 
 	</body>
 </html>
