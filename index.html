@@ -68,7 +68,7 @@
 					</h2>
 					<div class="hero-caption">
 						<p><span class="key particle"></span>particles <span class="key truth"></span>hidden state</p>
-						<p>Click anywhere near the box to move the hidden state.</p>
+						<p>A live feedback particle filter: particles track a hidden state from noisy readings. Scatter them and see what happens when you click anywhere near the box to move the hidden state.</p>
 						<div class="hero-controls">
 							<button type="button" id="fpf-scatter">Scatter particles</button>
 							<button type="button" id="fpf-pause" aria-pressed="false">Pause</button>
@@ -79,17 +79,6 @@
 			<!-- Main -->
 				<section id="main">
 					<div class="container">
-						<header class="page-intro wide" style="max-width: none; margin-bottom: 2em;">
-							<p style="max-width: none;">
-								The banner runs a feedback particle filter, the estimation algorithm our group introduced. A hidden state
-								(orange) travels round the box, and the filter sees only a noisy reading of its horizontal position.
-								Each of the 260 particles (blue) is moved by a feedback gain that steers it toward agreement with the
-								observations. The gain is computed afresh at every step from all the particles, using the
-								coupled-oscillator method from our work on
-								<a href="https://arxiv.org/abs/2502.00590">synchronization</a>. Scatter the particles, or click near
-								the box to move the hidden state, and watch the cloud lock back on.
-							</p>
-						</header>
 
 						<div class="row gtr-200">
 							<!-- Research focus -->

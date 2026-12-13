@@ -2065,10 +2065,3 @@ html.lb-open { overflow: hidden; }
 @media screen and (max-width: 736px) {
 	.fpf-hero .hero-kicker { font-size: 0.6em; letter-spacing: 0.1em; }
 }
-
-
-/* Full-width intro paragraph (home page) */
-.page-intro.wide,
-.page-intro.wide p {
-	max-width: none;
-}
